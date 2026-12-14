@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yükleme protokolü izleyicisi</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar__title">
+    <h1>Yükleme protokolü izleyicisi</h1>
+    <p class="notation">Σ = {init, part, complete, abort, list}</p>
+  </div>
+
+  <div class="bar__controls">
+    <fieldset class="choice">
+      <legend>İhlal olunca</legend>
+      <label><input type="radio" name="mode" value="STRICT"><span>Oturum tuzağa düşer</span></label>
+      <label><input type="radio" name="mode" value="ENFORCE"><span>Yalnızca istek reddedilir</span></label>
+    </fieldset>
+
+    <label class="field">
+      <span>Sızıntı zaman aşımı</span>
+      <span class="field__input"><input id="timeout" type="number" min="1" max="3600" step="1" inputmode="numeric"> sn</span>
+    </label>
+
+    <p class="status">
+      <span id="store">Durum deposu</span>
+      <span id="live" class="live" data-state="off">Bağlanıyor</span>
+    </p>
+
+    <button id="reset" class="btn btn--quiet" type="button">Tümünü sıfırla</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <section class="figure" aria-labelledby="figure-title">
+    <div class="figure__head">
+      <h2 id="figure-title">Protokol otomatı</h2>
+      <div class="tabs" role="group" aria-label="Otomat görünümü">
+        <button type="button" class="tab" data-view="full" aria-pressed="true">Tam DFA</button>
+        <button type="button" class="tab" data-view="minimal" aria-pressed="false">Minimal DFA</button>
+      </div>
+    </div>
+
+    <svg id="diagram" class="diagram" viewBox="0 0 900 540" role="img" aria-labelledby="diagram-desc"></svg>
+    <p id="diagram-desc" class="caption"></p>
+
+    <div class="run">
+      <div class="run__tape">
+        <h3 id="focus-title">Seçili oturum yok</h3>
+        <div id="tape" class="tape" aria-label="Oturumun izi"></div>
+      </div>
+      <div id="verdict" class="verdict" data-verdict="NONE" aria-live="polite"></div>
+    </div>
+
+    <div class="console" aria-label="Seçili oturuma çağrı gönder">
+      <button type="button" class="btn btn--sym" data-send="init">init<small>yeni oturum</small></button>
+      <button type="button" class="btn btn--sym" data-send="part">part<small>sıradaki parça</small></button>
+      <button type="button" class="btn btn--sym" data-send="list">list<small>parçaları listele</small></button>
+      <button type="button" class="btn btn--sym" data-send="complete">complete<small>doğru sayıyla</small></button>
+      <button type="button" class="btn btn--sym" data-send="complete+1">complete<small>yanlış sayıyla</small></button>
+      <button type="button" class="btn btn--sym" data-send="abort">abort<small>iptal et</small></button>
+    </div>
+    <p class="hint">Kesik çerçeveli çağrı, bu durumda protokol dışıdır. Göndermek serbest: izleyicinin tepkisini görürsünüz.</p>
+  </section>
+
+  <aside class="side">
+    <section aria-labelledby="sessions-title">
+      <h2 id="sessions-title">Oturumlar</h2>
+      <p id="summary" class="summary"></p>
+      <ul id="sessions" class="sessions"></ul>
+    </section>
+
+    <section aria-labelledby="upload-title">
+      <h2 id="upload-title">Dosya yükle</h2>
+      <form id="upload" class="upload">
+        <input id="file" type="file" required>
+        <div class="upload__row">
+          <label class="field">
+            <span>Parça boyutu</span>
+            <select id="chunk">
+              <option value="65536">64 KB</option>
+              <option value="262144" selected>256 KB</option>
+              <option value="1048576">1 MB</option>
+              <option value="5242880">5 MB</option>
+            </select>
+          </label>
+          <button class="btn btn--primary" type="submit">Parçalayıp yükle</button>
+        </div>
+        <label class="check"><input id="leave-open" type="checkbox"> complete gönderme, yükleme yarım kalsın</label>
+        <div id="progress" class="progress" hidden>
+          <div class="progress__bar"><span id="progress-fill"></span></div>
+          <p id="progress-text"></p>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="scenarios-title">
+      <h2 id="scenarios-title">Hazır senaryolar</h2>
+      <ul id="scenarios" class="scenarios"></ul>
+    </section>
+  </aside>
+
+  <section class="feed" aria-labelledby="feed-title">
+    <h2 id="feed-title">İstek akışı</h2>
+    <div class="feed__scroll">
+      <table>
+        <thead>
+          <tr><th>Saat</th><th>İstek</th><th>Yanıt</th><th>Geçiş</th><th>Açıklama</th></tr>
+        </thead>
+        <tbody id="feed"></tbody>
+      </table>
+      <p id="feed-empty" class="empty">Henüz istek yok. Bir senaryo çalıştırın ya da init gönderin.</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

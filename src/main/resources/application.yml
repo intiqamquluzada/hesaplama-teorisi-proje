@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: upload-protocol-monitor
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      repositories:
+        enabled: false
+
+upmon:
+  # memory: tek süreç, kurulum gerektirmez. redis: durum Redis'te (bkz. application-redis.yml)
+  store: memory
+  # STRICT: ihlal oturumu kalıcı olarak tuzağa taşır. ENFORCE: istek reddedilir, durum korunur.
+  mode: STRICT
+  # Demo için kısa; gerçek sistemde saatler mertebesinde olur.
+  leak-timeout-seconds: 30
+  max-parts: 10000
+  sweep-interval-ms: 1000

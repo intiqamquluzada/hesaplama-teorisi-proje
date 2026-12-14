@@ -1,0 +1,2 @@
+upmon:
+  store: redis
